@@ -282,6 +282,8 @@ GOOGLE_API_KEY=your_gemini_api_key
 RENCI_EMAIL=your_gmail@gmail.com
 RENCI_EMAIL_APP_PASSWORD=your_16_char_app_password
 GCP_PROJECT_ID=your_project_id
+ADMIN_TOKEN=long_random_string            # Bearer token for /agent/toggle and /webhooks/email/poll
+EMAIL_WEBHOOK_SECRET=long_random_string   # X-Webhook-Secret header for /webhooks/email
 ```
 
 ### 3. Install & Run API

@@ -16,11 +16,22 @@
   }
 
   async function toggle() {
+    // Admin only: the token is asked for once per tab and is never part of the bundle.
+    const token = sessionStorage.getItem('renciAdminToken') ?? prompt('Admin token');
+    if (!token) return;
     isLoading = true;
     try {
-      const res = await fetch(`${API_URL}/agent/toggle`, { method: 'POST' });
-      const data = await res.json();
-      isActive = data.active;
+      const res = await fetch(`${API_URL}/agent/toggle`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        sessionStorage.setItem('renciAdminToken', token);
+        const data = await res.json();
+        isActive = data.active;
+      } else {
+        sessionStorage.removeItem('renciAdminToken');
+      }
     } catch {
       // keep current state
     }
