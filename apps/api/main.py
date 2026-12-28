@@ -14,6 +14,9 @@ logger = logging.getLogger("renci")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    for name in ("twilio_auth_token", "email_webhook_secret", "admin_token"):
+        if not getattr(settings, name):
+            logger.warning(f"{name.upper()} is not set — the routes it protects will reject every request")
     task = None
     if settings.renci_email and settings.renci_email_app_password:
         try:
@@ -36,7 +39,7 @@ app = FastAPI(title="Renci API", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

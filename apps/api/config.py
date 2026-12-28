@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     app_url: str = "http://localhost:5173"
     api_url: str = "http://localhost:8000"
 
+    # Security — a route whose secret is unset rejects every request
+    admin_token: str = ""  # Bearer token for /agent/toggle and /webhooks/email/poll
+    email_webhook_secret: str = ""  # X-Webhook-Secret for /webhooks/email
+    cors_origins: str = "http://localhost:5173,https://renci-web-408375733910.us-central1.run.app"  # comma-separated
+
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 
 
