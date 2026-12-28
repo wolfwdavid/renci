@@ -25,7 +25,7 @@
 
 | Role | Name | Contact |
 |------|------|---------|
-| **Lead** | David White Wolf | cdw8481@nyu.edu |
+| **Lead** | David White Wolf | [wolfwdavid](https://github.com/wolfwdavid) |
 | **Team** | Blue Fire | |
 
 ---
