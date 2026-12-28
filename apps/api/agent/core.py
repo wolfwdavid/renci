@@ -1,5 +1,7 @@
 """Agent core — dispatches SMS messages via Google ADK with Gemini."""
 
+import functools
+import inspect
 import os
 from google import genai
 from google.genai import types
@@ -34,6 +36,23 @@ TOOLS = [
     check_ppp_forgiveness,
     extract_menu_from_photo,
 ]
+
+
+def _bind_business(tool, business_id: str):
+    """Fix a tool's business_id server-side and hide the parameter from the model."""
+    signature = inspect.signature(tool)
+    if "business_id" not in signature.parameters:
+        return tool
+
+    @functools.wraps(tool)
+    async def bound(**kwargs):
+        kwargs["business_id"] = business_id  # overrides anything the model sent
+        return await tool(**kwargs)
+
+    bound.__signature__ = signature.replace(
+        parameters=[p for name, p in signature.parameters.items() if name != "business_id"]
+    )
+    return bound
 
 
 def _get_client() -> genai.Client:
@@ -73,23 +92,21 @@ async def dispatch(message, owner: dict, business_id: str) -> str:
     if not parts:
         return help_response(language)
 
-    # Inject business context into tool calls via system instruction
+    # business_id is bound in code (_bind_business); the model is never asked for it
     context_instruction = (
         f"{system_prompt}\n\n"
-        f"IMPORTANT: When calling any tool that accepts business_id, "
-        f'always pass business_id="{business_id}". '
-        f'When calling any tool that accepts language, always pass language="{language}".'
+        f'IMPORTANT: When calling any tool that accepts language, always pass language="{language}".'
     )
 
     client = _get_client()
 
-    # Call Gemini with tool definitions
-    response = client.models.generate_content(
+    # Call Gemini with tool definitions (async client: coroutine tools, no blocked event loop)
+    response = await client.aio.models.generate_content(
         model="gemini-2.5-flash",
         contents=[types.Content(role="user", parts=parts)],
         config=types.GenerateContentConfig(
             system_instruction=context_instruction,
-            tools=TOOLS,
+            tools=[_bind_business(tool, business_id) for tool in TOOLS],
             temperature=0.3,
             max_output_tokens=500,
         ),
