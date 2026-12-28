@@ -38,3 +38,9 @@ docker-compose.override.yml
 .coverage
 htmlcov/
 .pytest_cache/
+
+# local planning notes
+.planning/
+CLAUDE.md
+.claude/
+tasks/*.md
